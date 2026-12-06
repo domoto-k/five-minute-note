@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5分ノート｜Five-Minute Note</title>
+<style>
+  :root{ --ink:#2b2b26; --paper:#f4f1ea; --green:#46685a; --rust:#b0562f; }
+  *{box-sizing:border-box;}
+  body{margin:0;background:var(--paper);color:var(--ink);
+       font-family:"Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;}
+  main{max-width:760px;margin:0 auto;padding:32px 20px 56px;}
+  h1{font-size:26px;margin:0 0 6px;}
+  .sub{color:#5c594f;line-height:1.7;margin:0 0 24px;}
+  .timer{display:flex;align-items:center;gap:16px;margin:20px 0;}
+  .clock{font-size:44px;font-variant-numeric:tabular-nums;font-weight:700;min-width:130px;}
+  button{border:0;border-radius:8px;padding:10px 18px;font:inherit;cursor:pointer;}
+  .start{background:var(--green);color:#fff;}
+  .reset{background:#ddd6c8;}
+  .pat{font-size:14px;color:#5c594f;margin:14px 0 6px;}
+  select{font:inherit;padding:8px;border-radius:8px;border:1px solid #cfc9bc;background:#fff;}
+  textarea{width:100%;min-height:260px;padding:14px;border:1px solid #cfc9bc;border-radius:8px;
+           background:#fff;font:inherit;line-height:1.8;resize:vertical;}
+  textarea:focus{outline:2px solid var(--green);outline-offset:1px;}
+  .count{font-size:13px;color:#8a857a;text-align:right;margin-top:6px;}
+  footer{margin-top:36px;font-size:13px;color:#8a857a;line-height:1.7;}
+  .rule{height:2px;background:var(--rust);border:0;margin:18px 0 4px;width:120px;}
+</style>
+</head>
+<body>
+<main>
+  <h1>5分ノート</h1>
+  <hr class="rule">
+  <p class="sub">頭の中にあるものを、5分だけ紙（画面）に全部出すためのノート。<br>
+  まとまらなくていい。言葉になっていないものも、そのまま置く。</p>
+
+  <p class="pat">今の自分の口ぐせパターン（任意）</p>
+  <select id="pattern">
+    <option value="">選ばない</option>
+    <option>1「人に迷惑をかけるくらいなら、自分が」</option>
+    <option>2「どうせ、長くは続かない」</option>
+    <option>3「今に見てろ」</option>
+    <option>4「全部、自分が悪い」</option>
+    <option>5「自分さえ我慢すれば」</option>
+    <option>6「何か裏があるんじゃないか」</option>
+  </select>
+
+  <div class="timer">
+    <div class="clock" id="clock">5:00</div>
+    <button class="start" id="startBtn" onclick="toggle()">スタート</button>
+    <button class="reset" onclick="resetTimer()">リセット</button>
+  </div>
+
+  <textarea id="note" placeholder="5分間、手を止めずに書く。誤字も、飛びも、そのままでいい。"></textarea>
+  <div class="count"><span id="chars">0</span> 字</div>
+
+  <footer>
+    入力内容はこのブラウザの中にだけ自動保存されます（サーバーには送られません）。<br>
+    Five-Minute Note — from the practice of Kosei Domoto, happinessline.com
+  </footer>
+</main>
+<script>
+  const note = document.getElementById("note");
+  const pattern = document.getElementById("pattern");
+  const chars = document.getElementById("chars");
+  const saved = JSON.parse(localStorage.getItem("five-minute-note-v1") || "{}");
+  if(saved.note) note.value = saved.note;
+  if(saved.pattern) pattern.value = saved.pattern;
+  function save(){
+    localStorage.setItem("five-minute-note-v1",
+      JSON.stringify({note: note.value, pattern: pattern.value}));
+    chars.textContent = note.value.length;
+  }
+  note.addEventListener("input", save);
+  pattern.addEventListener("change", save);
+  save();
+
+  let remain = 300, timer = null;
+  const clock = document.getElementById("clock");
+  const startBtn = document.getElementById("startBtn");
+  function render(){
+    clock.textContent = Math.floor(remain/60) + ":" + String(remain%60).padStart(2,"0");
+  }
+  function toggle(){
+    if(timer){ clearInterval(timer); timer = null; startBtn.textContent = "つづける"; return; }
+    startBtn.textContent = "止める";
+    timer = setInterval(()=>{
+      remain--; render();
+      if(remain <= 0){
+        clearInterval(timer); timer = null;
+        startBtn.textContent = "スタート";
+        clock.textContent = "0:00";
+        alert("5分たちました。ここで止めて大丈夫です。");
+      }
+    }, 1000);
+  }
+  function resetTimer(){
+    if(timer){ clearInterval(timer); timer = null; }
+    remain = 300; render(); startBtn.textContent = "スタート";
+  }
+  render();
+</script>
+</body>
+</html>
